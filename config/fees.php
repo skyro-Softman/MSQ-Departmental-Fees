@@ -28,9 +28,11 @@ return [
     // Build receipt PDFs as soon as a payment is confirmed. (They are always built on first download.)
     'build_pdfs_on_confirm' => true,
 
-    // Logos and signature scans. Kept outside public/ so nobody can download the signature files by URL:
-    // the receipt code reads them from disk. See storage/app/private/receipt-assets/README.txt.
-    'receipt_assets' => env('RECEIPT_ASSETS_DIR', storage_path('app/private/receipt-assets')),
+    // Logos and signature scans. They live in resources/, which is tracked by Git and copied into the
+    // Docker image, so they reach Render. (storage/ is git-ignored and, on Render, wiped on every deploy.)
+    // They are outside public/, so nobody can download the signature files by URL: the receipt code reads
+    // them from disk. See resources/receipt-assets/README.txt.
+    'receipt_assets' => env('RECEIPT_ASSETS_DIR', resource_path('receipt-assets')),
 
     'backup' => [
         // On XAMPP: C:\xampp\mysql\bin\mysqldump.exe
