@@ -73,6 +73,15 @@ class ReceiptAssetsTest extends TestCase
         $this->assertStringNotContainsString(public_path(), $default['receipt_assets'], 'signature files must not be downloadable by URL');
     }
 
+    public function test_the_default_folder_is_one_that_git_and_docker_ship(): void
+    {
+        $default = require base_path('config/fees.php');
+
+        // storage/ is git-ignored (so the images never reach GitHub or Render) and is wiped on every Render deploy.
+        $this->assertStringStartsWith(resource_path(), $default['receipt_assets']);
+        $this->assertStringNotContainsString(storage_path(), $default['receipt_assets']);
+    }
+
     public function test_without_images_the_logo_boxes_show_and_signature_space_is_blank(): void
     {
         $html = $this->html('NACOS');
