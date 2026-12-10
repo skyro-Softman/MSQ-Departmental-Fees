@@ -5,7 +5,7 @@
 <form method="post" action="{{ route('login') }}">
     @csrf
     <label for="login">Registration number or email address</label>
-    <input id="login" name="login" value="{{ old('login') }}" placeholder="CST/HND/24/0102" autocomplete="username" autocapitalize="none" required autofocus>
+    <input id="login" name="login" value="{{ old('login') }}" placeholder="FPI/HND/SWD/25/009" autocomplete="username" autocapitalize="none" required autofocus>
     <p class="muted" style="margin: .25rem 0 0">Students: your registration number. Officers and administrators: your email address.</p>
     @error('login')<p class="error">{{ $message }}</p>@enderror
 
