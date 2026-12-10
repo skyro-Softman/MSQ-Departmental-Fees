@@ -13,6 +13,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
 
+// TEMPORARY: database connection check. Delete this route once the DB connects.
+Route::get('/dbcheck', function () {
+    $o = config('database.connections.mysql.options');
+    $ca = $o[PDO::MYSQL_ATTR_SSL_CA] ?? null;
+    $out = ['ca_option' => $ca, 'ca_exists' => $ca ? file_exists($ca) : null];
+    try {
+        $c = config('database.connections.mysql');
+        new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']}",
+            $c['username'], $c['password'],
+            [PDO::MYSQL_ATTR_SSL_CA => $ca, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $out['connected'] = true;
+    } catch (Throwable $e) {
+        $out['error'] = $e->getMessage();
+    }
+    return $out;
+});
+
 // Gateway server-to-server calls. CSRF-exempt (see bootstrap/app.php); the signature is the protection.
 Route::post('/webhooks/gateway', WebhookController::class)->name('webhooks.gateway');
 
