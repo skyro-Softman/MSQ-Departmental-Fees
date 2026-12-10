@@ -10,6 +10,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Render ends HTTPS at its proxy, so build every link and form URL as https in production.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Receipts and reports show Nigerian local time (WAT), not UTC.
         config(['app.timezone' => config('fees.timezone')]);
         date_default_timezone_set(config('fees.timezone'));
