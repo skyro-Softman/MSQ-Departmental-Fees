@@ -15,17 +15,37 @@ Route::redirect('/', '/login');
 
 // TEMPORARY: database connection check. Delete this route once the DB connects.
 Route::get('/dbcheck', function () {
-    $o = config('database.connections.mysql.options');
-    $ca = $o[PDO::MYSQL_ATTR_SSL_CA] ?? null;
-    $out = ['ca_option' => $ca, 'ca_exists' => $ca ? file_exists($ca) : null];
-    try {
-        $c = config('database.connections.mysql');
-        new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']}",
-            $c['username'], $c['password'],
-            [PDO::MYSQL_ATTR_SSL_CA => $ca, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        $out['connected'] = true;
-    } catch (Throwable $e) {
-        $out['error'] = $e->getMessage();
+    $c = config('database.connections.mysql');
+    $dsn = "mysql:host={$c['host']};port={$c['port']};dbname={$c['database']}";
+    $f = '/etc/secrets/isrgrootx1.pem';
+
+    $out = ['env_ca' => env('MYSQL_ATTR_SSL_CA'), 'openssl' => OPENSSL_VERSION_TEXT];
+    if (is_readable($f)) {
+        $l = file($f, FILE_IGNORE_NEW_LINES);
+        $out['secret_lines'] = count($l);
+        $out['secret_first'] = $l[0] ?? null;
+        $out['secret_last'] = end($l);
+    }
+
+    $tests = [
+        'secret_file' => [$f, true],
+        'debian_bundle' => ['/etc/ssl/certs/ca-certificates.crt', true],
+        'alpine_bundle' => ['/etc/ssl/cert.pem', true],
+        'secret_no_verify' => [$f, false],
+    ];
+
+    foreach ($tests as $name => [$ca, $verify]) {
+        if (!file_exists($ca)) { $out[$name] = 'file missing'; continue; }
+        try {
+            new PDO($dsn, $c['username'], $c['password'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::MYSQL_ATTR_SSL_CA => $ca,
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => $verify,
+            ]);
+            $out[$name] = 'CONNECTED';
+        } catch (Throwable $e) {
+            $out[$name] = $e->getMessage();
+        }
     }
     return $out;
 });
