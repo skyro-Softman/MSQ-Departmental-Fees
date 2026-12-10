@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Render sits behind a proxy that ends HTTPS, so trust its forwarded headers.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'super' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'active' => \App\Http\Middleware\EnsureAccountActive::class,
